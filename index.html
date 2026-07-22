@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Нателла</title>
+
+<style>
+
+body{
+    margin:0;
+    overflow:hidden;
+    background:#000;
+}
+
+canvas{
+    display:block;
+}
+
+#name{
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    color:#ff4d9d;
+    font-size:55px;
+    font-family:Arial,sans-serif;
+    font-weight:bold;
+    opacity:0;
+
+    text-shadow:
+    0 0 15px #ff4d9d,
+    0 0 40px #ff0066,
+    0 0 80px #ff0066;
+
+    transition:3s;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<canvas id="canvas"></canvas>
+
+<div id="name">
+Нателла
+</div>
+
+
+<script>
+
+const canvas=document.getElementById("canvas");
+const ctx=canvas.getContext("2d");
+
+
+let w,h;
+
+
+function resize(){
+
+w=canvas.width=innerWidth;
+h=canvas.height=innerHeight;
+
+}
+
+resize();
+
+window.onresize=resize;
+
+
+
+const particles=[];
+
+const amount=2500;
+
+
+
+function heart(t){
+
+return {
+
+x:16*Math.pow(Math.sin(t),3),
+
+y:
+13*Math.cos(t)
+-5*Math.cos(2*t)
+-2*Math.cos(3*t)
+-Math.cos(4*t)
+
+};
+
+}
+
+
+
+
+for(let i=0;i<amount;i++){
+
+
+let a=Math.random()*Math.PI*2;
+
+let p=heart(a);
+
+
+particles.push({
+
+x:(Math.random()-0.5)*2500,
+y:(Math.random()-0.5)*2500,
+z:Math.random()*2000+500,
+
+
+tx:p.x*13,
+ty:-p.y*13,
+
+tz:(Math.random()-0.5)*400,
+
+
+size:Math.random()*2+1
+
+});
+
+
+}
+
+
+
+let rotation=0;
+let time=0;
+
+
+
+function animate(){
+
+
+ctx.fillStyle="rgba(0,0,0,0.25)";
+ctx.fillRect(0,0,w,h);
+
+
+time+=0.03;
+rotation+=0.002;
+
+
+
+let pulse=
+1+Math.sin(time)*0.05;
+
+
+
+particles.forEach(p=>{
+
+
+p.x+=(p.tx* pulse-p.x)*0.018;
+p.y+=(p.ty* pulse-p.y)*0.018;
+p.z+=(p.tz-p.z)*0.018;
+
+
+
+// вращение вокруг оси Y
+
+let rx=
+p.x*Math.cos(rotation)-
+p.z*Math.sin(rotation);
+
+let rz=
+p.x*Math.sin(rotation)+
+p.z*Math.cos(rotation);
+
+
+
+let scale=
+500/(500+rz);
+
+
+let x=
+w/2+rx*scale;
+
+
+let y=
+h/2+p.y*scale;
+
+
+
+let size=
+p.size*scale*2;
+
+
+
+if(size<0) size=0;
+
+
+
+ctx.beginPath();
+
+ctx.arc(
+x,
+y,
+size,
+0,
+Math.PI*2
+);
+
+
+ctx.fillStyle=
+rgba(255,70,150,${scale});
+
+
+ctx.shadowBlur=25;
+ctx.shadowColor="#ff0066";
+
+
+ctx.fill();
+
+
+
+});
+
+
+
+// анимация имени
+
+let textScale=
+1+Math.sin(time)*0.03;
+
+
+document.getElementById("name").style.transform=
+translate(-50%,-50%) scale(${textScale});
+
+
+
+requestAnimationFrame(animate);
+
+
+}
+
+
+
+animate();
+
+
+
+setTimeout(()=>{
+
+document.getElementById("name").style.opacity=1;
+
+},5000);
+
+
+
+</script>
+
+</body>
+</html>
